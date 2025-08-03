@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>DHOCE ABSOLUTE LOCKDOWN</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: red;
+      font-family: monospace;
+      overflow: hidden;
+      height: 100vh;
+      user-select: none;
+      text-align: center;
+    }
+
+    .lock-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      animation: glitch 1s infinite;
+    }
+
+    h1 {
+      font-size: 3em;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(2px, -2px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0); }
+    }
+
+    #unlockForm {
+      display: none;
+      margin-top: 20px;
+    }
+
+    #unlockCode {
+      padding: 10px;
+      font-size: 1.2em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-container">
+    <h1>🔒 DHOCE LOCKDOWN MODE</h1>
+    <p>Perangkat dikunci oleh sistem</p>
+
+    <div id="unlockForm">
+      <p>Masukkan kode untuk buka kunci:</p>
+      <input type="password" id="unlockCode" autocomplete="off">
+      <button onclick="attemptUnlock()">BUKA</button>
+    </div>
+
+    <p><small>Tekan Ctrl+Alt+U untuk buka form unlock</small></p>
+  </div>
+
+  <audio id="alarm" loop>
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const LOCK_CODE = "1234";
+    let alarm = document.getElementById("alarm");
+
+    // Fungsi buka kunci
+    function attemptUnlock() {
+      const code = document.getElementById('unlockCode').value;
+      if (code === LOCK_CODE) {
+        document.body.innerHTML = '<h1 style="color:lime">🔓 UNLOCK BERHASIL</h1><p>Anda bebas!</p>';
+        alarm.pause();
+        clearInterval(spamNotif);
+      } else {
+        alert("Kode salah!");
+      }
+    }
+
+    // Cegah klik kanan dan keyboard shortcut
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      // Developer tools / shortcut keluar
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && e.key === "I") ||
+        (e.ctrlKey && e.key === "r") ||
+        e.key === "Escape"
+      ) {
+        e.preventDefault();
+        alarm.play();
+        alert("Akses diblokir!");
+      }
+
+      if (e.ctrlKey && e.altKey && e.key.toUpperCase() === 'U') {
+        document.getElementById('unlockForm').style.display = 'block';
+      }
+    });
+
+    // Blok tombol kembali
+    history.pushState(null, null, location.href);
+    window.onpopstate = () => {
+      history.go(1);
+    };
+
+    // Deteksi gesture swipe di Android
+    let touchStartX = 0;
+    window.addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+    });
+    window.addEventListener('touchmove', e => {
+      const deltaX = e.touches[0].clientX - touchStartX;
+      if (Math.abs(deltaX) > 100) {
+        e.preventDefault();
+        alarm.play();
+      }
+    });
+
+    // Cegah keluar halaman
+    window.addEventListener('beforeunload', function (e) {
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
+    // Fullscreen paksa
+    function forceFullscreen() {
+      if (document.fullscreenElement == null) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+    setInterval(forceFullscreen, 2000);
+
+    // Notifikasi spam
+    let spamNotif = setInterval(() => {
+      if (Notification.permission === "granted") {
+        new Notification("🚨 DHOCE LOCK AKTIF 🚨");
+      }
+    }, 1500);
+
+    if (Notification.permission !== "granted") {
+      Notification.requestPermission();
+    }
+  </script>
+</body>
+</html>
